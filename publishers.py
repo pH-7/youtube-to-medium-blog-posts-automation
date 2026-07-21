@@ -111,7 +111,7 @@ class MediumPublisher(BasePublisher):
             "title": title,
             "contentFormat": "html",
             "content": html_content,
-            "tags": tags[:5],  # Medium allows up to 5 tags
+            "tags": tags[:3],  # Medium's Publishing API uses the first three tags
             "publishStatus": publish_status,
         }
         headers = {
