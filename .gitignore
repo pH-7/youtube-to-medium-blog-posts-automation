@@ -8,6 +8,7 @@ config.json
 ## Google/YouTube API Credentials ##
 client_secrets.json
 token.json
+get-medium-publication-ids.sh
 
 ## IDE - PyCharm ##
 .idea
