@@ -9,6 +9,8 @@
 
     "OPENAI_API_KEY": "YOUR_OPENAI_API_KEY",
     "OPENAI_MODEL": "gpt-4.1",
+    "USE_EDITORIAL_BRIEF": true,
+    "ARTICLE_REVISION_MODE": "always",
     "UNSPLASH_ACCESS_KEY": "YOUR_UNSPLASH_KEY",
     "PUBLISH_STATUS": "draft",
 

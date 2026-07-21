@@ -60,6 +60,8 @@ This program not only converts video transcripts extremely well into beautiful, 
 
        "OPENAI_API_KEY": "YOUR_OPENAI_API_KEY",
        "OPENAI_MODEL": "gpt-4.1", // non-reasoning models like "gpt-4.1", "gpt-4.1-mini"
+       "USE_EDITORIAL_BRIEF": true,
+       "ARTICLE_REVISION_MODE": "always", // "always", "auto", or "off"
        "UNSPLASH_ACCESS_KEY": "YOUR_UNSPLASH_KEY",
        "PUBLISH_STATUS": "draft", // "draft" or "publish"
 
@@ -110,10 +112,15 @@ This program not only converts video transcripts extremely well into beautiful, 
 
      **Publishing:**
      - Set `PUBLISH_PLATFORMS` to `["medium"]`.
-     - **Medium** receives HTML for reliable kicker, subtitle and image captions.
+     - **Medium** receives semantic HTML with one title, a kicker and subtitle in the positions Medium recognizes, and images rendered as figures with captions.
      - Medium is only used when its credentials are present; otherwise it is skipped with a clear message.
      - `PUBLISH_STATUS` (`"draft"` or `"publish"`) is honoured.
      - The published URL is recorded in the saved article's Markdown metadata.
+
+     **Article quality:**
+     - `USE_EDITORIAL_BRIEF` makes the model inspect evenly sampled transcript excerpts before drafting and validates every cited evidence snippet.
+     - `ARTICLE_REVISION_MODE` controls one source-constrained editing pass: `"always"`, `"auto"`, or `"off"`.
+     - Kicker, title and subtitle are generated as separate fields, then composed once so the Medium API title and visible title stay in sync.
 
      **Multi-Niche Support:**
      - The script now supports multiple content niches (self-help and tech)
@@ -149,16 +156,16 @@ python transform-youtube-videos-to-medium-posts.py
 **The script will:**
 1. Fetch recent videos from your YouTube channel(s)
 2. Transcribe each video
-3. Generate an exceptional well-written article for each video transcript
-4. Create 5 most relevant tags for the article
-5. Generate an engaging article title
-6. Fetch relevant images from Unsplash for the article (one for article header, and 1-2 for content)
-7. Embed a few images in the article content using Medium-compatible Markdown format.
-8. Publish the article to Medium with correctly formatted HTML
-9. Save the generated article locally as a Markdown file, so you always keep a copy, with article's details (incl. the Medium URL) in a markdown yaml-like metadata
-10. Clearly mentioning any issues for each publishing step till the end, right in the terminal
-11. Automatically wait a few minutes (for each iteration) before publishing a new article to Medium, to prevent being wrongly flagged as spam
-12. Sit and relax. Enjoy the work!
+3. Build a source-backed editorial brief and generate a focused article from evenly distributed transcript excerpts
+4. Run one source-constrained editing pass when configured
+5. Generate the kicker, title and subtitle as separate Medium masthead fields
+6. Create relevant tags for the article
+7. Fetch relevant images from Unsplash for the article (one for article header, and 1-2 for content)
+8. Embed the images at safe Markdown block boundaries
+9. Publish the article to Medium with semantic HTML
+10. Save the generated article locally as a Markdown file, including its Medium URL
+11. Report publishing issues in the terminal
+12. Wait between processed videos to respect the existing rate limit
 
 **Note:** The script posts articles as drafts by default. To change this, modify the `PUBLISH_STATUS` to "publish" in the `config.json` file.
 
