@@ -106,21 +106,37 @@ class ArticleGenerationTest(unittest.TestCase):
         self.assertNotIn("PREFERRED STRUCTURES", prompt)
         self.assertNotIn("Never use these words", prompt)
 
-    def test_article_generation_uses_expanded_transcript_context_budgets(self) -> None:
+    def test_article_generation_uses_duration_tuned_context_and_length_budgets(self) -> None:
         cases = (
-            (0, 61_200),
-            (transform_script.SHORT_VIDEO_DURATION + 1, 153_000),
-            (transform_script.MEDIUM_VIDEO_DURATION + 1, 153_000),
-            (transform_script.LONG_VIDEO_DURATION + 1, 306_000),
-            (transform_script.VERY_LONG_VIDEO_DURATION + 1, 459_000),
+            (0, (61_200, 4500, 800, 1400)),
+            (
+                transform_script.SHORT_VIDEO_DURATION + 1,
+                (153_000, 6000, 1200, 1900),
+            ),
+            (
+                transform_script.MEDIUM_VIDEO_DURATION,
+                (153_000, 6000, 1200, 1900),
+            ),
+            (
+                transform_script.MEDIUM_VIDEO_DURATION + 1,
+                (153_000, 6500, 1600, 2400),
+            ),
+            (
+                transform_script.LONG_VIDEO_DURATION + 1,
+                (306_000, 7500, 1800, 2600),
+            ),
+            (
+                transform_script.VERY_LONG_VIDEO_DURATION + 1,
+                (459_000, 9000, 2200, 3200),
+            ),
         )
 
-        for duration, expected_limit in cases:
+        for duration, expected_limits in cases:
             with self.subTest(duration=duration):
-                transcript_limit, _, _, _ = transform_script._article_generation_limits(
-                    duration
+                self.assertEqual(
+                    transform_script._article_generation_limits(duration),
+                    expected_limits,
                 )
-                self.assertEqual(transcript_limit, expected_limit)
 
     def test_optional_editorial_stages_fall_back_to_the_complete_draft(self) -> None:
         draft_response = SimpleNamespace(

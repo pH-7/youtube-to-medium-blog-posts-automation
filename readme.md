@@ -121,6 +121,7 @@ This program not only converts video transcripts extremely well into beautiful, 
      - `USE_EDITORIAL_BRIEF` makes the model inspect evenly sampled transcript excerpts before drafting and validates every cited evidence snippet.
      - `ARTICLE_REVISION_MODE` controls one source-constrained editing pass: `"always"`, `"auto"`, or `"off"`.
      - Article generation uses up to 61,200 transcript characters for short videos, 153,000 for medium videos, 306,000 for long videos, and 459,000 for videos over one hour. This keeps more examples and supporting detail available to the writer.
+     - Videos from 10 to 25 minutes target 1,200 to 1,900 words. Longer videos receive progressively larger targets, while every tier may finish earlier when the source does not support more detail.
      - Kicker, title and subtitle are generated as separate fields, then composed once so the Medium API title and visible title stay in sync.
 
      **Multi-Niche Support:**

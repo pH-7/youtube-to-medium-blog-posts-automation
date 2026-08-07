@@ -47,7 +47,7 @@ VERY_LONG_ARTICLE_THRESHOLD = 5800
 
 # Video duration thresholds (in seconds)
 SHORT_VIDEO_DURATION = 600  # 10 minutes
-MEDIUM_VIDEO_DURATION = 1800  # 30 minutes
+MEDIUM_VIDEO_DURATION = 1500  # 25 minutes, the upper end of the common range
 LONG_VIDEO_DURATION = 2400  # 40 minutes - optimal threshold for extended articles
 VERY_LONG_VIDEO_DURATION = 3600  # 60 minutes
 
@@ -597,10 +597,10 @@ def _article_generation_limits(video_duration: int) -> tuple:
     if video_duration > LONG_VIDEO_DURATION:
         return LONG_VIDEO_TRANSCRIPT_LIMIT, 7500, 1800, 2600
     if video_duration > MEDIUM_VIDEO_DURATION:
-        return MEDIUM_VIDEO_TRANSCRIPT_LIMIT, 6500, 1500, 2200
+        return MEDIUM_VIDEO_TRANSCRIPT_LIMIT, 6500, 1600, 2400
     if video_duration > SHORT_VIDEO_DURATION:
-        return MEDIUM_VIDEO_TRANSCRIPT_LIMIT, 5000, 1000, 1600
-    return SHORT_VIDEO_TRANSCRIPT_LIMIT, 4000, 700, 1200
+        return MEDIUM_VIDEO_TRANSCRIPT_LIMIT, 6000, 1200, 1900
+    return SHORT_VIDEO_TRANSCRIPT_LIMIT, 4500, 800, 1400
 
 
 def _publisher_closing_guidance(niche: str, output_language: str) -> str:
