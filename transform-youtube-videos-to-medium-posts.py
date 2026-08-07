@@ -51,12 +51,12 @@ MEDIUM_VIDEO_DURATION = 1800  # 30 minutes
 LONG_VIDEO_DURATION = 2400  # 40 minutes - optimal threshold for extended articles
 VERY_LONG_VIDEO_DURATION = 3600  # 60 minutes
 
-# Transcript character limits based on video duration
-# Balance between context capture and API costs
-SHORT_VIDEO_TRANSCRIPT_LIMIT = 40800  # ~8k-10k words
-MEDIUM_VIDEO_TRANSCRIPT_LIMIT = 102000  # ~20k-25k words (2.5x base)
-LONG_VIDEO_TRANSCRIPT_LIMIT = 204000  # ~40k-50k words (5x base) - for 40min videos
-VERY_LONG_VIDEO_TRANSCRIPT_LIMIT = 306000  # ~60k-75k words (7.5x base) - for 60min+ videos
+# Transcript character limits based on video duration. These larger budgets let
+# the article writer retain more examples, explanations, and late-video detail.
+SHORT_VIDEO_TRANSCRIPT_LIMIT = 61_200  # ~12k-15k words
+MEDIUM_VIDEO_TRANSCRIPT_LIMIT = 153_000  # ~30k-37k words
+LONG_VIDEO_TRANSCRIPT_LIMIT = 306_000  # ~60k-75k words
+VERY_LONG_VIDEO_TRANSCRIPT_LIMIT = 459_000  # ~90k-112k words
 
 
 @dataclass

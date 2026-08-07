@@ -106,6 +106,22 @@ class ArticleGenerationTest(unittest.TestCase):
         self.assertNotIn("PREFERRED STRUCTURES", prompt)
         self.assertNotIn("Never use these words", prompt)
 
+    def test_article_generation_uses_expanded_transcript_context_budgets(self) -> None:
+        cases = (
+            (0, 61_200),
+            (transform_script.SHORT_VIDEO_DURATION + 1, 153_000),
+            (transform_script.MEDIUM_VIDEO_DURATION + 1, 153_000),
+            (transform_script.LONG_VIDEO_DURATION + 1, 306_000),
+            (transform_script.VERY_LONG_VIDEO_DURATION + 1, 459_000),
+        )
+
+        for duration, expected_limit in cases:
+            with self.subTest(duration=duration):
+                transcript_limit, _, _, _ = transform_script._article_generation_limits(
+                    duration
+                )
+                self.assertEqual(transcript_limit, expected_limit)
+
     def test_optional_editorial_stages_fall_back_to_the_complete_draft(self) -> None:
         draft_response = SimpleNamespace(
             choices=[

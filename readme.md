@@ -120,6 +120,7 @@ This program not only converts video transcripts extremely well into beautiful, 
      **Article quality:**
      - `USE_EDITORIAL_BRIEF` makes the model inspect evenly sampled transcript excerpts before drafting and validates every cited evidence snippet.
      - `ARTICLE_REVISION_MODE` controls one source-constrained editing pass: `"always"`, `"auto"`, or `"off"`.
+     - Article generation uses up to 61,200 transcript characters for short videos, 153,000 for medium videos, 306,000 for long videos, and 459,000 for videos over one hour. This keeps more examples and supporting detail available to the writer.
      - Kicker, title and subtitle are generated as separate fields, then composed once so the Medium API title and visible title stay in sync.
 
      **Multi-Niche Support:**
@@ -236,7 +237,7 @@ If weasyprint is unavailable, the PDF step is skipped with a clear message and t
 
 You can modify the following in the script:
 - The number of videos to process (change `maxResults` in ``get_videos_page` functio, which is declared in `get_channel_videos`)
-- The length of the generated article (change `max_tokens` in `generate_article` function)
+- The transcript context and article length ranges (change `_article_generation_limits`)
 - The number of tags to generate (modify the prompt in `generate_tags` function)
 
 
