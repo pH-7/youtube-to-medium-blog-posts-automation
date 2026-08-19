@@ -23,7 +23,12 @@ import openai
 import requests
 
 # Publishing layer (Medium) and book compilation (EPUB/PDF for Amazon KDP, ...)
-from publishers import build_publishers, publish_to_all, select_primary_url
+from publishers import (
+    build_publishers,
+    normalize_medium_tags,
+    publish_to_all,
+    select_primary_url,
+)
 from book_compiler import compile_book, tag_frequencies
 from article_document import (
     ArticleHeadings,
@@ -37,6 +42,7 @@ from article_document import (
     normalize_medium_title,
     omit_unsplash_caption_suffix,
     parse_article_headings,
+    remove_em_dashes,
     select_transcript_context,
 )
 
@@ -565,6 +571,12 @@ Editorial goals:
 - Cut filler, repeated ideas, transcript artifacts, and unsupported claims.
 - Add no fact, name, number, example, quote, or experience absent from the evidence.
 - Keep the supported section structure.
+- Do not use em dashes in prose. The only permitted em dash is the quote-attribution marker.
+- Format every direct quote exactly as italic text without surrounding double quotes,
+  followed by a blank blockquote line, then an em dash and the author:
+  > *Quote text.*
+  >
+  > — Author
 - Return only the revised Markdown body. Do not add a kicker, title, or subtitle.
 
 Editorial brief (an index, not evidence):
@@ -621,7 +633,7 @@ def _publisher_closing_guidance(niche: str, output_language: str) -> str:
         )
     if output_language == 'fr':
         return (
-            "Après un séparateur Markdown, termine par une invitation concise vers "
+            "Après un séparateur Markdown, termine par une invitation concise vers l'un ou plusieurs de ces ressources : "
             "[mon livre](https://livre.ph7.me), "
             "[ma chaîne YouTube](https://fr-youtube.ph7.me), "
             "[mon podcast](https://podcast.ph7.me) ou "
@@ -663,8 +675,8 @@ when useful, without inventing research, anecdotes, diagnoses, or outcomes."""
             niche_guidance += " Use natural French and address the reader with tutoiement."
 
     quote_guidance = (
-        "A short direct quote is allowed only when its wording appears verbatim in "
-        "the transcript."
+        "A short direct quote is allowed only when its wording and attribution "
+        "appear verbatim in the transcript."
         if source_language == output_language
         else "Paraphrase accurately rather than presenting translated wording as a direct quote."
     )
@@ -704,6 +716,12 @@ FORMAT
 - Return Markdown body only. The kicker, title, and subtitle are generated separately.
 - Use ## for body headings. Use fenced code, blockquotes, lists, emphasis, and links only when useful.
 - Do not use raw HTML, Markdown tables, footnotes, or a second display title.
+- Do not use em dashes in prose. The only permitted em dash is the quote-attribution marker.
+- Format every direct quote exactly as italic text without surrounding double quotes,
+  followed by a blank blockquote line, then an em dash and the author:
+  > *Quote text.*
+  >
+  > — Author
 
 Video title: {title}
 Video description: {video_description[:4000]}
@@ -817,6 +835,8 @@ def generate_article_from_transcript(
         except Exception as exc:
             print(f"⚠ Editorial revision unavailable; keeping the complete draft: {exc}")
 
+    article_content = clean_article_for_medium(article_content)
+
     print(
         f"✓ Article generated for '{title}' from '{source_language}' "
         f"to '{output_language}'"
@@ -908,10 +928,10 @@ La réponse doit ressembler exactement à ceci :
             if isinstance(parsed_response, dict) and "tags" in parsed_response:
                 tags = parsed_response["tags"]
 
-                # Validate that we got a list of strings
-                if isinstance(tags, list) and len(tags) > 0 and all(isinstance(tag, str) for tag in tags):
-                    print(f"✓ Relevant tags (topics) generated: {tags[:5]}")
-                    return tags[:5]  # Ensure we return exactly 5 tags
+                if isinstance(tags, list):
+                    tags = normalize_medium_tags(tags, output_language, niche)
+                    print(f"✓ Relevant tags (topics) generated: {tags}")
+                    return tags
 
             print(
                 f"✗ Invalid tags format. Using default tags instead. Error: {parsed_response}")
@@ -946,6 +966,7 @@ Return only a JSON object with exactly these string keys:
 - Make the title distinctive to this story, not a reusable formula.
 - Make the subtitle add context instead of repeating the title.
 - Avoid clickbait, vague promises, SEO stuffing, hype, field labels, and Markdown.
+- Do not use em dashes. Use commas, colons, parentheses, or full stops instead.
 
 Original video title, for fallback context only: {fallback_title}
 
@@ -1126,6 +1147,7 @@ Additional rules:
 - Each caption should feel like it belongs specifically to this article, not a generic photo caption
 - Capture the emotional or conceptual connection between image and article message
 - Keep it concise: 4 to 9 words maximum
+- Return only the description. Do not add photographer attribution or stock-site names
 - Do not use em dashes
 
 Return ONLY a JSON object: {{"captions": ["caption1", "caption2", ...]}}"""
@@ -1144,19 +1166,26 @@ Return ONLY a JSON object: {{"captions": ["caption1", "caption2", ...]}}"""
 
         result = json.loads(response.choices[0].message.content)
         captions = result.get('captions', [])
+        if not isinstance(captions, list):
+            raise ValueError("Caption response must contain a list")
+        captions = [
+            remove_em_dashes(omit_unsplash_caption_suffix(caption.strip()))
+            for caption in captions
+            if isinstance(caption, str) and caption.strip()
+        ]
 
         if len(captions) >= len(images):
             print(f"✓ Generated {len(images)} unique image captions")
-            return [remove_disallowed_em_dashes(caption) for caption in captions[:len(images)]]
+            return captions[:len(images)]
 
         # Pad with article-title-derived fallbacks if GPT returned fewer
         fallback = [f"{article_title} ({i + 1})" for i in range(len(images))]
         captions = (captions + fallback)[:len(images)]
-        return [remove_disallowed_em_dashes(caption) for caption in captions]
+        return captions
 
     except Exception as e:
         print(f"✗ Error generating unique image captions: {e}")
-        return [remove_disallowed_em_dashes(img.alt) for img in images]
+        return [remove_em_dashes((img.alt or article_title).strip()) for img in images]
 
 
 def fetch_images_from_unsplash(query, article_title: str, output_language: str = 'en', per_page: int = 2) -> Optional[List[UnsplashImage]]:
@@ -1372,7 +1401,7 @@ def embed_images_in_content(
         caption = omit_unsplash_caption_suffix((image.caption or '').strip())
         block = f"![{alt_text}]({image.url})"
         if caption:
-            block += f"\n*{caption}*"
+            block += f"\n{caption}"
         return block
 
     return insert_image_blocks(
