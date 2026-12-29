@@ -1474,7 +1474,8 @@ def save_article_locally(
 
     # Create a safe filename from the original title
     safe_title: str = "".join([c for c in original_title if c.isalpha() or c.isdigit() or c == ' ']).rstrip()
-    file_name: str = os.path.join(base_dir, f"{video_id}_{safe_title}.md")
+    prefix = "not_published_" if medium_url == "not_published" else ""
+    file_name: str = os.path.join(base_dir, f"{prefix}{video_id}_{safe_title}.md")
 
     # Check if article already exists
     if os.path.exists(file_name):
@@ -1552,8 +1553,12 @@ def check_unpublished_article(video_id: str, original_title: str, base_dir: str 
         Optional[str]: Path to the unpublished article file or None if not found
     """
     safe_title = "".join([c for c in original_title if c.isalpha() or c.isdigit() or c == ' ']).rstrip()
-    unpublished_file = os.path.join(base_dir, f"not_published_{video_id}_{safe_title}.md")
-    return unpublished_file if os.path.exists(unpublished_file) else None
+    candidates = [
+        os.path.join(base_dir, f"not_published_{video_id}_{safe_title}.md"),
+        # Older versions prefixed the title before stripping underscores.
+        os.path.join(base_dir, f"{video_id}_notpublished{safe_title}.md"),
+    ]
+    return next((path for path in candidates if os.path.exists(path)), None)
 
 
 def extract_article_from_file(file_path: str) -> Optional[Dict[str, Any]]:
@@ -1598,7 +1603,8 @@ def extract_article_from_file(file_path: str) -> Optional[Dict[str, Any]]:
         return {
             'title': optimized_title,
             'tags': tags,
-            'content': article_content
+            'content': article_content,
+            'medium_url': metadata.get('medium_url', 'not_published'),
         }
     
     except Exception as e:
@@ -1691,14 +1697,13 @@ def process_niche(youtube, niche_name: str, niche_config: Dict[str, Any], publis
             all_exist = True
             for output_language in output_languages:
                 # Determine article directory
-                if niche_name == 'self-help' and output_language != 'en':
+                if output_language != 'en':
                     article_dir = f"{base_dir}/{output_language}"
                 else:
                     article_dir = base_dir
                 
-                # Check if article exists or if unpublished version exists
-                if not (check_article_exists(video.id, video.title, base_dir=article_dir) or
-                        check_unpublished_article(video.id, video.title, base_dir=article_dir)):
+                # Pending articles still need a publishing attempt.
+                if not check_article_exists(video.id, video.title, base_dir=article_dir):
                     all_exist = False
                     break
             
@@ -1715,7 +1720,7 @@ def process_niche(youtube, niche_name: str, niche_config: Dict[str, Any], publis
             for output_language in output_languages:
                 try:
                     # Determine article directory
-                    if niche_name == 'self-help' and output_language != 'en':
+                    if output_language != 'en':
                         article_dir = f"{base_dir}/{output_language}"
                     else:
                         article_dir = base_dir
@@ -1733,6 +1738,11 @@ def process_niche(youtube, niche_name: str, niche_config: Dict[str, Any], publis
                         
                         article_data = extract_article_from_file(unpublished_path)
                         if article_data:
+                            recorded_url = article_data.get('medium_url', 'not_published')
+                            if recorded_url and recorded_url != 'not_published':
+                                # A previous run may have recorded success before a rename failed.
+                                rename_published_article(unpublished_path, video.id, video.title, article_dir)
+                                continue
                             try:
                                 results = publish_to_all(
                                     publishers,
@@ -1758,8 +1768,10 @@ def process_niche(youtube, niche_name: str, niche_config: Dict[str, Any], publis
                                     continue
                             except Exception as e:
                                 print(f"✗ Error publishing existing article: {e}")
-                                continue
-                    
+                        # Keep the saved source on parsing, publishing, or local-update failure.
+                        # Never regenerate or submit it a second time in this run.
+                        continue
+
                     # If no unpublished article exists, generate new content from transcript
                     transcript = get_video_transcript(video.id, language=source_language)
                     if not transcript:
@@ -1848,38 +1860,26 @@ def process_niche(youtube, niche_name: str, niche_config: Dict[str, Any], publis
                     # Note: the Medium publisher also cleans + converts to HTML internally
                     article = clean_article_for_medium(article)
 
-                    # Publish to every configured platform (currently Medium).
-                    # Saving locally still happens even if all publishers fail.
-                    published_urls: Dict[str, str] = {}
-                    try:
-                        results = publish_to_all(
-                            publishers,
-                            title=optimized_title,
-                            content=article,
-                            tags=tags,
-                            output_language=output_language,
-                            niche=niche_name
-                        )
-                        published_urls = {
-                            name: r.url for name, r in results.items() if r.success and r.url
-                        }
-                        medium_url = select_primary_url(results)
-                        if medium_url not in ("not_published", "posted_as_draft"):
-                            print(f"✓ Article available at: {medium_url}")
-                    except Exception as e:
-                        print(f"✗ Failed to publish article: {e}")
-                        medium_url = "not_published"
-
-                    save_article_locally(
-                        video.id,
-                        "not_published_" + video.title if medium_url == "not_published" else video.title,
-                        optimized_title,
-                        tags,
-                        article,
-                        medium_url,
-                        base_dir=article_dir,
-                        published_urls=published_urls
+                    # Persist before any external write so a failure can be retried
+                    # without paying to regenerate the article.
+                    unpublished_path = save_article_locally(
+                        video.id, video.title, optimized_title, tags, article,
+                        "not_published", base_dir=article_dir,
                     )
+                    results = publish_to_all(
+                        publishers,
+                        title=optimized_title,
+                        content=article,
+                        tags=tags,
+                        output_language=output_language,
+                        niche=niche_name,
+                    )
+                    medium_url = select_primary_url(results)
+                    if medium_url != "not_published":
+                        if update_article_medium_url(unpublished_path, medium_url):
+                            rename_published_article(
+                                unpublished_path, video.id, video.title, article_dir
+                            )
 
                 except Exception as e:
                     print(f"✗ Error processing video {video.title} for {output_language}: {e}")
