@@ -13,7 +13,6 @@ This program not only converts video transcripts extremely well into beautiful, 
 - [🛠️ Configuration](#%EF%B8%8F-configuration)
 - [🎬 Demo](#-demo)
 - [👨‍🍳 Who is the creator?](#-who-created-this)
-- [🤝 Contributing](#-contributing)
 - [⚠️ Disclaimer](#%EF%B8%8F-disclaimer)
 - [⚖️ License](#%EF%B8%8F-license)
 
@@ -21,10 +20,10 @@ This program not only converts video transcripts extremely well into beautiful, 
 
 
 ## ⚙️ Requirements
- * [Python v3.7](https://www.python.org/downloads/) or higher 🐍
+ * [Python v3.10](https://www.python.org/downloads/) or higher 🐍
  * A Google account with YouTube API access 🎬
  * An OpenAI API key 🧠
- * A Medium account with [an integration token](https://medium.com/me/settings/security) ✍️
+ * For Medium publishing, an existing integration token. [Medium no longer supports its API](https://github.com/Medium/medium-api-docs), so availability is not guaranteed. You can generate and save articles without publishing by setting `PUBLISH_PLATFORMS` to `[]`.
 
 
 ## 📦 Installation
@@ -46,17 +45,17 @@ This program not only converts video transcripts extremely well into beautiful, 
    ```
 
 4. Set up your configuration file:
-   - Create a file named `config.json` in the project root directory
-   - Add your API keys and YouTube [Channel ID](https://www.youtube.com/account_advanced) to the file as followed:
-     ```json
+   - Copy the valid JSON example: `cp example.config.json config.json`.
+   - Edit `config.json` with your API keys and YouTube [Channel ID](https://www.youtube.com/account_advanced). The annotated example below uses comments for explanation; JSON files cannot contain comments.
+     ```jsonc
      {
        "PUBLISH_PLATFORMS": ["medium"], // Platforms to publish to
 
        "MEDIUM_ACCESS_TOKEN": "YOUR_MEDIUM_ACCESS_TOKEN",
-       "MEDIUM_EN_PUBLICATION_ID": "OPTIONAL_ENGLISH_PUBLICATION_ID",
-       "MEDIUM_FR_PUBLICATION_ID": "OPTIONAL_FRENCH_PUBLICATION_ID",
-       "MEDIUM_TECH_PUBLICATION_ID": "OPTIONAL_TECH_PUBLICATION_ID",
-       "POST_TO_PUBLICATION": true, // Whenever we want the post to be published to a specified Medium's publication ID or not
+       "MEDIUM_EN_PUBLICATION_ID": null,
+       "MEDIUM_FR_PUBLICATION_ID": null,
+       "MEDIUM_TECH_PUBLICATION_ID": null,
+       "POST_TO_PUBLICATION": false, // Whenever we want the post to be published to a specified Medium's publication ID or not
 
        "OPENAI_API_KEY": "YOUR_OPENAI_API_KEY",
        "OPENAI_MODEL": "gpt-4.1", // non-reasoning models like "gpt-4.1", "gpt-4.1-mini"
@@ -115,7 +114,11 @@ This program not only converts video transcripts extremely well into beautiful, 
      - **Medium** receives semantic HTML with one title, a kicker and subtitle in the positions Medium recognizes, and images rendered as figures with captions.
      - Medium is only used when its credentials are present; otherwise it is skipped with a clear message.
      - `PUBLISH_STATUS` (`"draft"` or `"publish"`) is honoured.
+     - Set `PUBLISH_PLATFORMS` to `[]` to disable external publishing, even when credentials are present.
+     - Up to five topics are saved locally. Medium's documented API uses only the first three tags and ignores tags longer than 25 characters.
+     - Articles are saved before publishing. Failed posts are retained with a `not_published_` filename and retried on a later run without regenerating the article.
      - The published URL is recorded in the saved article's Markdown metadata.
+     - If a publishing request times out, or a successful post cannot be recorded locally, check Medium before retrying. The API provides no idempotency key, so the remote outcome may be uncertain.
 
      **Article quality:**
      - `USE_EDITORIAL_BRIEF` makes the model inspect evenly sampled transcript excerpts before drafting and validates every cited evidence snippet.
@@ -155,6 +158,8 @@ python transform-youtube-videos-to-medium-posts.py
   - `"self-help"` - processes only self-help niche
   - `"tech"` - processes only tech niche
 
+The default `_publisher_closing_guidance` function contains my own promotional links. Replace that guidance with your own resources before generating articles for another author.
+
 **The script will:**
 1. Fetch recent videos from your YouTube channel(s)
 2. Transcribe each video
@@ -162,10 +167,10 @@ python transform-youtube-videos-to-medium-posts.py
 4. Run one source-constrained editing pass when configured
 5. Generate the kicker, title and subtitle as separate Medium masthead fields
 6. Create relevant tags for the article
-7. Fetch relevant images from Unsplash for the article (one for article header, and 1-2 for content)
+7. Fetch relevant images from Unsplash (two to four image slots, depending on article length)
 8. Embed the images at safe Markdown block boundaries
-9. Publish the article to Medium with semantic HTML
-10. Save the generated article locally as a Markdown file, including its Medium URL
+9. Save the article locally, then send it to the configured publisher with semantic HTML
+10. Update the saved Markdown file with its Medium URL after a successful post
 11. Report publishing issues in the terminal
 12. Wait between processed videos to respect the existing rate limit
 
@@ -237,10 +242,21 @@ If weasyprint is unavailable, the PDF step is skipped with a clear message and t
 ## 🛠️ Configuration
 
 You can modify the following in the script:
-- The number of videos to process (change `maxResults` in ``get_videos_page` functio, which is declared in `get_channel_videos`)
+- The YouTube page size (change `maxResults` in `get_videos_page`, declared inside `get_channel_videos`). Pagination still processes every eligible video.
 - The transcript context and article length ranges (change `_article_generation_limits`)
 - The number of tags to generate (modify the prompt in `generate_tags` function)
 
+
+
+## Checks before a public commit
+
+Run the tests without real credentials or private articles:
+
+```console
+python -m unittest discover -s tests
+```
+
+Review `git diff --cached` before committing. Keep `config.json`, OAuth credentials, generated articles, and private course or book-production files local. The ignore rules protect the known local folders; they do not remove files already committed in Git history.
 
 ## 🎬 Demo
 
