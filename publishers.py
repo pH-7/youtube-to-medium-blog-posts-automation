@@ -243,7 +243,9 @@ def build_publishers(
     Returns:
         List of ready-to-use ``BasePublisher`` instances.
     """
-    requested = config.get("PUBLISH_PLATFORMS") or ["medium"]
+    requested = config.get("PUBLISH_PLATFORMS", ["medium"])
+    if not isinstance(requested, list) or not all(isinstance(name, str) for name in requested):
+        raise ValueError("PUBLISH_PLATFORMS must be a list of platform names")
     publishers: List[BasePublisher] = []
 
     for name in requested:
