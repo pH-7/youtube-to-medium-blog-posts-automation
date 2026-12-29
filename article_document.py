@@ -82,6 +82,11 @@ def _clip_at_word(text: str, limit: int) -> str:
     return (clipped.rstrip(" ,:;-–—") or text[:limit].rstrip())[:limit]
 
 
+def remove_em_dashes(value: str) -> str:
+    """Replace em dashes with plain hyphens in reader-facing prose."""
+    return (value or "").replace("—", "-")
+
+
 def clean_heading_text(value: object, limit: int = MEDIUM_TITLE_LIMIT) -> str:
     """Return a single plain-text heading that is safe for metadata and HTML."""
     if not isinstance(value, str):

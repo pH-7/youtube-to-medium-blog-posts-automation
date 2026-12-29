@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import Mock, patch
 
-from publishers import MediumPublisher
+from publishers import MediumPublisher, normalize_medium_tags
 
 
 class MediumPublisherTest(unittest.TestCase):
@@ -42,6 +42,12 @@ class MediumPublisherTest(unittest.TestCase):
         self.assertEqual(payload["publishStatus"], "draft")
         self.assertEqual(payload["contentFormat"], "html")
         converter.assert_called_once_with("# A clean title\n\nBody", "A clean title")
+
+    def test_topics_are_unique_valid_and_padded_for_legacy_articles(self):
+        tags = normalize_medium_tags(
+            ["#Python", "python", "x" * 26, None, "Engineering"], "en", "tech"
+        )
+        self.assertEqual(tags, ["Python", "Engineering", "Programming", "Software Development", "Coding"])
 
 
 if __name__ == "__main__":

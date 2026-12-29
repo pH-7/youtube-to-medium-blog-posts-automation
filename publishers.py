@@ -44,6 +44,69 @@ def _is_publish_status(config: Dict[str, Any]) -> bool:
     return status in ("publish", "public", "published", "live", "true")
 
 
+_DEFAULT_MEDIUM_TAGS = {
+    "self-help": {
+        "en": [
+            "Self Help",
+            "Psychology",
+            "Self Improvement",
+            "Personal Development",
+            "Personal Growth",
+        ],
+        "fr": [
+            "Développement Personnel",
+            "Psychologie",
+            "Croissance Personnelle",
+            "Motivation",
+            "Bien-Être",
+        ],
+    },
+    "tech": {
+        "en": [
+            "Programming",
+            "Software Development",
+            "Coding",
+            "Technology",
+            "Developer Tools",
+        ],
+        "fr": [
+            "Programmation",
+            "Développement Logiciel",
+            "Codage",
+            "Technologie",
+            "Outils Développeur",
+        ],
+    },
+}
+
+
+def normalize_medium_tags(
+    tags: List[str],
+    output_language: str,
+    niche: str,
+) -> List[str]:
+    """Return exactly five unique Medium topics, padding older metadata safely."""
+    language = output_language if output_language in {"en", "fr"} else "en"
+    defaults = _DEFAULT_MEDIUM_TAGS.get(
+        niche,
+        _DEFAULT_MEDIUM_TAGS["self-help"],
+    )[language]
+    normalized: List[str] = []
+    seen = set()
+    for value in [*(tags or []), *defaults]:
+        if not isinstance(value, str):
+            continue
+        tag = value.strip().lstrip("#").strip()
+        key = tag.casefold()
+        if not tag or len(tag) > 25 or key in seen:
+            continue
+        normalized.append(tag)
+        seen.add(key)
+        if len(normalized) == 5:
+            break
+    return normalized
+
+
 # ---------------------------------------------------------------------------
 # Base publisher
 # ---------------------------------------------------------------------------
@@ -111,7 +174,7 @@ class MediumPublisher(BasePublisher):
             "title": title,
             "contentFormat": "html",
             "content": html_content,
-            "tags": tags[:3],  # Medium's Publishing API uses the first three tags
+            "tags": normalize_medium_tags(tags, output_language, niche)[:3],
             "publishStatus": publish_status,
         }
         headers = {
