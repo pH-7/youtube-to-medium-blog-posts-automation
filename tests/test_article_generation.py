@@ -3,22 +3,15 @@ import json
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import Mock, mock_open, patch
+from unittest.mock import Mock, patch
 
 
 SCRIPT_PATH = Path(__file__).resolve().parents[1] / "transform-youtube-videos-to-medium-posts.py"
 SPEC = importlib.util.spec_from_file_location("transform_script", SCRIPT_PATH)
 transform_script = importlib.util.module_from_spec(SPEC)
 assert SPEC and SPEC.loader
-with patch(
-    "builtins.open",
-    mock_open(
-        read_data=json.dumps(
-            {"OPENAI_API_KEY": "test-key", "OPENAI_MODEL": "gpt-4.1"}
-        )
-    ),
-):
-    SPEC.loader.exec_module(transform_script)
+SPEC.loader.exec_module(transform_script)
+transform_script.config = {"OPENAI_API_KEY": "test-key", "OPENAI_MODEL": "gpt-4.1"}
 
 
 class ArticleGenerationTest(unittest.TestCase):

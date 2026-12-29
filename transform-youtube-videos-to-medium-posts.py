@@ -99,11 +99,12 @@ def load_config() -> Dict[str, Any]:
     Returns:
         Dict[str, Any]: Configuration dictionary
     """
-    with open('config.json', 'r') as config_file:
+    with open('config.json', 'r', encoding='utf-8') as config_file:
         return json.load(config_file)
 
-# Load configuration
-config = load_config()
+# Configuration is loaded by the CLI after parsing arguments. Importing helpers
+# and displaying --help must not require credentials on a fresh clone.
+config: Dict[str, Any] = {}
 
 # YouTube API setup
 SCOPES = ["https://www.googleapis.com/auth/youtube.force-ssl"]
@@ -2058,6 +2059,11 @@ if __name__ == "__main__":
              "to help choose a coherent topic for each book.",
     )
     args = parser.parse_args()
+
+    try:
+        config = load_config()
+    except (OSError, ValueError) as exc:
+        parser.error(f"Cannot load config.json: {exc}. Copy example.config.json to config.json and edit it first.")
 
     if args.list_topics:
         list_available_topics(config)
