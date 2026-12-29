@@ -126,8 +126,10 @@ def check_snapshot(revision=None, policy_file=None):
         configuration.write_text("[extend]\nuseDefault = true\n", encoding="utf-8")
         ignores = directory / "scanner.ignore"
         ignores.write_text("", encoding="utf-8")
+        # The outer process deadline must raise an error rather than accept a
+        # scanner that stops early after reaching its own time limit.
         command = ["gitleaks", "git" if revision else "dir", "--redact", "--no-banner", "--no-color",
-                   "--timeout=60", "--ignore-gitleaks-allow", "--config", str(configuration),
+                   "--ignore-gitleaks-allow", "--config", str(configuration),
                    "--gitleaks-ignore-path", str(ignores)]
         if revision:
             command.append(f"--log-opts={revision}")
