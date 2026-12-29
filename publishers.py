@@ -194,15 +194,17 @@ class MediumPublisher(BasePublisher):
                     f"https://api.medium.com/v1/publications/{publication_id}/posts",
                     headers=headers,
                     json=article,
+                    timeout=30,
                 )
             else:
-                user_info = requests.get("https://api.medium.com/v1/me", headers=headers)
+                user_info = requests.get("https://api.medium.com/v1/me", headers=headers, timeout=30)
                 user_info.raise_for_status()
                 user_id = user_info.json()["data"]["id"]
                 response = requests.post(
                     f"https://api.medium.com/v1/users/{user_id}/posts",
                     headers=headers,
                     json=article,
+                    timeout=30,
                 )
 
             response.raise_for_status()

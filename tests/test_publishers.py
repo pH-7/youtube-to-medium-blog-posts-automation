@@ -41,6 +41,8 @@ class MediumPublisherTest(unittest.TestCase):
         self.assertEqual(payload["tags"], ["Python", "Engineering", "Tools"])
         self.assertEqual(payload["publishStatus"], "draft")
         self.assertEqual(payload["contentFormat"], "html")
+        self.assertEqual(mock_post.call_args.kwargs["timeout"], 30)
+        self.assertEqual(mock_get.call_args.kwargs["timeout"], 30)
         converter.assert_called_once_with("# A clean title\n\nBody", "A clean title")
 
     def test_topics_are_unique_valid_and_padded_for_legacy_articles(self):
@@ -59,6 +61,16 @@ class MediumPublisherTest(unittest.TestCase):
         for value in (None, "medium", [1]):
             with self.subTest(value=value), self.assertRaises(ValueError):
                 build_publishers({"PUBLISH_PLATFORMS": value}, Mock())
+
+    @patch("publishers.requests.post")
+    @patch("publishers.requests.get")
+    def test_publication_request_has_a_timeout(self, mock_get, mock_post):
+        mock_post.return_value.json.return_value = {"data": {"url": "https://medium.example/story"}}
+        publisher = MediumPublisher({"MEDIUM_ACCESS_TOKEN": "test-token", "POST_TO_PUBLICATION": True, "MEDIUM_TECH_PUBLICATION_ID": "publication-id"}, Mock(return_value="<p>Body</p>"))
+        result = publisher.publish(title="Title", content="Body", tags=[], output_language="en", niche="tech")
+        self.assertTrue(result.success)
+        mock_get.assert_not_called()
+        self.assertEqual(mock_post.call_args.kwargs["timeout"], 30)
 
 
 if __name__ == "__main__":
