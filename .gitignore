@@ -22,3 +22,33 @@ __pycache__/
 .venv/
 unsplash_images/
 books/
+
+## Local environments and credentials ##
+.venv-*/
+venv/
+.env
+.env.*
+!.env.example
+client_secret*.json
+token*.json
+*.pem
+*.key
+
+## Private publishing work and generated reviews ##
+/udemy-course/
+/audiobook_production/
+/book_factory/
+/kdp_projects/
+/editorial/
+/output/
+/outputs/
+/tmp/
+/public/
+/phbonheur-thumbnail-audit/
+/youtube-thumbnail-audit/
+/MEDIUM_*.md
+/MEDIUM_*.json
+/POSTED.md
+/TOPICS.md
+/VOICE.md
+/CAPTION_FIXES_AND_UPDATES.md
