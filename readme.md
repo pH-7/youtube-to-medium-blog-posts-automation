@@ -11,8 +11,8 @@ This program not only converts video transcripts extremely well into beautiful, 
 - [🪄 Usage](#-usage)
 - [📖 Compile articles into a book](#-compile-articles-into-a-book)
 - [🛠️ Configuration](#%EF%B8%8F-configuration)
+- [👨‍🍳 Who is the creator?](#‍-who-created-this-transformation-script)
 - [🎬 Demo](#-demo)
-- [👨‍🍳 Who is the creator?](#-who-created-this)
 - [⚠️ Disclaimer](#%EF%B8%8F-disclaimer)
 - [⚖️ License](#%EF%B8%8F-license)
 
@@ -258,6 +258,19 @@ python -m unittest discover -s tests
 
 Review `git diff --cached` before committing. Keep `config.json`, OAuth credentials, generated articles, and private course or book-production files local. The ignore rules protect the known local folders; they do not remove files already committed in Git history.
 
+---
+
+## 👨‍🍳 Who created this transformation script?
+
+[![Pierre-Henry Soria](https://s.gravatar.com/avatar/a210fe61253c43c869d71eaed0e90149?s=200)](https://ph7.me 'Pierre-Henry Soria personal website')
+
+**[Pierre-Henry Soria](https://github.com/pH-7)**. A **super passionate engineer** who loves automating efficiently content creation! 🚀 Enthusiast for YouTube, AI, learning, and writing of course! 😊 Find me at [pH7.me](https://ph7.me) 💫
+
+☕️ Enjoying this project? **[Offer me a coffee](https://ko-fi.com/phenry)** (spoiler alert: I love almond flat white 😋)
+
+[![@phenrysay][x-icon]](https://x.com/phenrysay) [![YouTube Tech Videos][youtube-icon]](https://youtu.be/5JA2rq6TFwM "My YouTube Tech Channel") [![pH-7][github-icon]](https://github.com/pH-7) [![BlueSky][bsky-icon]](https://bsky.app/profile/pierrehenry.dev "Follow Me on BlueSky")
+
+
 ## 🎬 Demo
 
 See the script in action with these demonstration videos:
@@ -276,17 +289,6 @@ https://github.com/user-attachments/assets/f951fd14-aec6-4c75-860c-c4297aba254d
 [![I've built a script that automatically publishes my videos to well-written English articles](https://i1.ytimg.com/vi/5JA2rq6TFwM/sddefault.jpg)](https://youtu.be/5JA2rq6TFwM)
 
 [▶ Here to Watch on YouTube](https://youtu.be/5JA2rq6TFwM)
-
-
-## 👨‍🍳 Who created this transformation script?
-
-[![Pierre-Henry Soria](https://s.gravatar.com/avatar/a210fe61253c43c869d71eaed0e90149?s=200)](https://PH7.me 'Pierre-Henry Soria personal website')
-
-**Pierre-Henry Soria**. A **super passionate engineer** who loves automating efficiently content creation! 🚀 Enthusiast for YouTube, AI, learning, and writing of course! 😊 Find me at [pH7.me](https://ph7.me) 💫
-
-☕️ Enjoying this project? **[Offer me a coffee](https://ko-fi.com/phenry)** (spoiler alert: I love almond flat white 😋)
-
-[![@phenrysay][x-icon]](https://x.com/phenrysay) [![YouTube Tech Videos][youtube-icon]](https://youtu.be/5JA2rq6TFwM "My YouTube Tech Channel") [![pH-7][github-icon]](https://github.com/pH-7) [![BlueSky][bsky-icon]](https://bsky.app/profile/pierrehenry.dev "Follow Me on BlueSky")
 
 
 ## ⚠️ Disclaimer
