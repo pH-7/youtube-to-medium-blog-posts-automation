@@ -48,7 +48,23 @@ token*.json
 /youtube-thumbnail-audit/
 /MEDIUM_*.md
 /MEDIUM_*.json
+/MEDIUM_*.txt
+/MEDIUM_*.psv
+/.udemy-*/
+/*_POST_*.md
+/*_AUDIT_*.md
+/*_OPTIMISATION_*.md
+/SOCIAL_PROFILE_*.md
 /POSTED.md
 /TOPICS.md
 /VOICE.md
 /CAPTION_FIXES_AND_UPDATES.md
+
+## Additional credential exports and local certificates ##
+credentials*.json
+secrets*.json
+*service-account*.json
+*.p12
+*.pfx
+id_rsa
+id_ed25519

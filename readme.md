@@ -256,7 +256,18 @@ Run the tests without real credentials or private articles:
 python -m unittest discover -s tests
 ```
 
-Review `git diff --cached` before committing. Keep `config.json`, OAuth credentials, generated articles, and private course or book-production files local. The ignore rules protect the known local folders; they do not remove files already committed in Git history.
+Install [Gitleaks](https://github.com/gitleaks/gitleaks) and enable the repository's commit hooks once per clone:
+
+```console
+brew install gitleaks  # macOS; use the upstream installation instructions elsewhere
+git config core.hooksPath .githooks
+```
+
+The pre-commit check reads the exact Git index, including unchanged files. Demo media are pinned to reviewed Git blob fingerprints in `.public-files`; changed recordings or images need a new visual review before their fingerprints are approved. It rejects files outside `.public-files`, credential-file names, symlinks, and secret findings. The pre-push check scans the complete history reachable from each pushed commit. Missing tools, scan errors, and timeouts block publication. Scanner exceptions and inline allow comments cannot suppress findings.
+
+GitHub also runs the approved-file and history checks with read-only permissions. Native GitHub secret scanning and push protection provide an additional check.
+
+Review `git diff --cached` before every commit. Add a new path to `.public-files` only after confirming it is useful project content and contains no private data. Keep `config.json`, OAuth credentials, generated articles, and private course or book-production files local. Ignore rules do not remove files already committed in history. Automated checks support this review; they cannot identify every kind of confidential information.
 
 ---
 

@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+public_repo_root=$(git rev-parse --show-toplevel)
+exec python3 "$public_repo_root/tools/check_public_commit.py" --staged

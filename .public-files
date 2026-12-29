@@ -1,0 +1,29 @@
+.gitattributes
+.githooks/pre-commit
+.githooks/pre-push
+.github/workflows/public-repository-safety.yml
+.gitignore
+.public-files
+article_document.py
+articles/.gitkeep
+book_compiler.py
+example.config.json
+license.md
+promo-assets/demo-turn-videos-to-medium-posts.gif	6b67d106ca623b8111d0f8729969c04764b40a8c
+promo-assets/demo-turn-videos-to-medium-posts.mp4	66e368efef12136210b8fe62eae682457859781f
+promo-assets/example-script-converter-running.png	666f76f63bff154ea3087b8aa3fdd3bfb9c0dd9b
+promo-assets/generating-french-blog-post-medium-articles-output-from-youyube-video-transcripts.mp4	f89f5eb747ad0cbbdf797f4466bfbf147cb62da6
+promo-assets/youtube-video-to-medium-converter-in-action.png	7e3dd8dfc3ecf6e27bfa4d8403ac32559171b415
+publishers.py
+readme.md
+requirements.txt
+tests/__init__.py
+tests/test_article_document.py
+tests/test_article_generation.py
+tests/test_article_persistence.py
+tests/test_cli.py
+tests/test_public_commit.py
+tests/test_publishers.py
+tests/test_real_world_book_compile.py
+tools/check_public_commit.py
+transform-youtube-videos-to-medium-posts.py
